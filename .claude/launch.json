@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "telao",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:/Users/Pichau/AppData/Local/Temp/claude/fa93c2d6ab09854d/e4d644fc-76ca-4417-9f78-973e0e5c1b12/scratchpad/servidor.js", "C:/Users/Pichau/Documents/Programação/Meus_projetos/Telão"],
+      "port": 5178
+    }
+  ]
+}

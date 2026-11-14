@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia do planeta</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #000; color: #cfe3ff;
+    font-family: system-ui, sans-serif; }
+  .palco { height: 100%; display: grid; place-items: center; position: relative; }
+  #globo { width: min(80vmin, 640px); height: min(80vmin, 640px); overflow: visible; }
+  .numero { position: absolute; font-size: min(30vmin, 240px); font-weight: 800;
+    color: #ff3b3b; text-shadow: 0 0 24px rgba(255,59,59,.8); pointer-events: none; }
+  .controles { position: fixed; left: 16px; bottom: 16px; display: flex; gap: 16px;
+    font-size: 14px; flex-wrap: wrap; }
+  /* Pontinhos cintilando em 3 tempos, como no feto */
+  .pl-pontos path { opacity: .3; animation: pl-cintila 3.2s ease-in-out infinite; }
+  .pl-pontos .pl-p2 { animation-delay: 1.07s; }
+  .pl-pontos .pl-p3 { animation-delay: 2.13s; }
+  @keyframes pl-cintila { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+  .controles label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="palco">
+  <svg id="globo" viewBox="-300 -300 600 600" aria-hidden="true"></svg>
+  <span class="numero" id="numero" hidden>5</span>
+</div>
+<div class="controles">
+  <label><input type="checkbox" id="girar" checked> Girar</label>
+  <label><input type="checkbox" id="mostrarNumero"> Mostrar a contagem por cima</label>
+</div>
+
+<script>
+/* ===== Contornos simplificados dos continentes [longitude, latitude] ===== */
+const CONTINENTES = [
+  // América do Norte
+  [[-168,66],[-162,70],[-156,71.5],[-141,69.6],[-128,70],[-115,68.5],[-95,71],[-85,69],[-81,63],[-94,59],[-92,57],[-82,55],[-79,52],[-78,58],[-77,62],[-70,61],[-64,60],[-61,56],[-56,52],[-60,48],[-66,45],[-70,43],[-70,41.5],[-74,40.5],[-76,37],[-75.5,35],[-78,33.8],[-81,31.5],[-80,27],[-80.4,25.2],[-82,26.5],[-83,29.5],[-85,30],[-89,30.2],[-94,29.5],[-97,27.5],[-97.5,24],[-97,21],[-95,18.7],[-91,18.5],[-90.5,21],[-87,21.5],[-88,17],[-88,15.8],[-84,15.5],[-83.5,11],[-81.5,9],[-79.5,9.3],[-77.5,8.5],[-79.5,7.3],[-81,7.7],[-83,8.5],[-85.7,10],[-87.5,13],[-91,14],[-94,16],[-96.5,15.7],[-101,17.5],[-105.5,20.5],[-105.5,23],[-109,26],[-112.5,29.8],[-114.5,31.5],[-112.5,27.5],[-110,23],[-112,24.5],[-114.5,28],[-117,32.5],[-120.5,34.5],[-122.5,37.5],[-124,40.5],[-124,46],[-124.5,48.5],[-127,50.5],[-131,54],[-134,57.5],[-137,59],[-142,60],[-147,61],[-152,59],[-157,57],[-162,55],[-158,58.5],[-162,60],[-165,62.5],[-164,64.5],[-168,66]],
+  // América do Sul
+  [[-77.5,8.5],[-76,9.5],[-72,11.8],[-70,12],[-68,10.5],[-64,10.6],[-61,10.5],[-58,6.8],[-54,5.8],[-51,4.2],[-50,1.5],[-48.5,-1],[-44.5,-2.5],[-40,-2.8],[-35.3,-5.2],[-34.8,-7.5],[-35.2,-9.3],[-37.5,-12],[-39,-14],[-39,-17.8],[-40.8,-21.5],[-42,-23],[-44.7,-23.3],[-48.5,-26],[-48.7,-28.5],[-50.5,-31],[-53,-33.8],[-55,-35],[-57.5,-35],[-57,-36.5],[-58,-38.5],[-62,-39],[-62.3,-41],[-65,-42],[-64,-43],[-65.5,-45],[-67.5,-46.5],[-66,-48],[-69,-50.5],[-68.5,-52.5],[-71,-54],[-74.5,-52.5],[-75.5,-48],[-74,-44],[-73.5,-41],[-73.5,-37],[-71.6,-32],[-71.4,-28],[-70.5,-23.5],[-70.2,-18.4],[-72,-17],[-76,-14],[-77.2,-11.5],[-79,-8],[-81.2,-6],[-81,-4.5],[-80,-2.5],[-80.5,-0.5],[-80,1],[-78.8,1.8],[-77.5,4],[-77.4,6.8],[-77.5,8.5]],
+  // Groenlândia
+  [[-73,78],[-66,80],[-60,82],[-40,83.5],[-22,82.5],[-18,80],[-19,76],[-21,72],[-22,70],[-26,68.5],[-32,68],[-37,65.5],[-40,64.5],[-42.5,60.5],[-44.5,60],[-48,61],[-50.5,64],[-52,67],[-53.5,69.5],[-54,71],[-56,73.5],[-58.5,75.5],[-63,76.5],[-68,77],[-73,78]],
+  // Ilha de Baffin
+  [[-80,63.5],[-73,62.5],[-65,63],[-62,66.5],[-67,69.5],[-74,72],[-80,73.5],[-88,72],[-84,69.5],[-80,67],[-80,63.5]],
+  // África
+  [[-17,21],[-16.5,24],[-14.5,26.2],[-13,27.8],[-10,29.5],[-9.7,31],[-8.5,33.3],[-6,35.7],[-2,35.1],[3,36.8],[10,37.2],[11,35],[10,33.5],[15,32],[20,31],[20,32.7],[25,32],[32,31.3],[34,27.5],[37,22],[38.5,18],[43,12.5],[51,11.8],[51,10],[47,4],[42,-1],[39.5,-5],[39.5,-10],[40.5,-15],[35,-23],[32.5,-28],[28,-33],[22,-34],[18.5,-34],[17.5,-30],[15,-26.5],[14.5,-22],[11.8,-17],[13.5,-12],[13,-9],[12,-5],[9.5,-1.5],[9.5,3.5],[8.5,4.5],[5.5,4.4],[2,6.3],[-2,4.8],[-7.5,4.4],[-11.5,6.9],[-13.3,8.7],[-15,11],[-16.8,12.5],[-17.2,14.7],[-16.2,19],[-17,21]],
+  // Península Ibérica
+  [[-9,43],[-9.3,39],[-8.9,37],[-6,36.2],[-5.6,36],[-2,36.8],[0.3,38.6],[3,42],[3.2,43.3],[-1.5,43.4],[-8,43.7],[-9,43]],
+  // Grã-Bretanha
+  [[-5.7,50],[1.4,51.2],[1.7,52.7],[0,53.5],[-1.5,55],[-2,57],[-4,58.6],[-5,58.5],[-6.2,56.5],[-5,55],[-3,54.5],[-3,53.4],[-4.6,52.8],[-5.1,51.7],[-3,51.3],[-5.7,50]],
+  // Cuba
+  [[-85,21.9],[-82,23.1],[-77,22],[-74.2,20.2],[-77.5,19.9],[-79,21.5],[-82,22.2],[-85,21.9]],
+  // Hispaniola
+  [[-74.4,18.4],[-72.8,19.9],[-69.7,19.6],[-68.4,18.6],[-71.5,17.6],[-74.4,18.4]]
+];
+// Antártida: um anel irregular perto de -70°
+(function () {
+  const anel = [];
+  for (let lon = -180; lon <= 180; lon += 6) {
+    anel.push([lon, -70 + 3 * Math.sin(lon * 0.09) + 2 * Math.cos(lon * 0.23)]);
+  }
+  CONTINENTES.push(anel);
+})();
+
+/* ===== Projeção ortográfica (a esfera vista de frente) ===== */
+const R = 240, RAD = Math.PI / 180;
+function projetar(lon, lat, lon0, lat0) {
+  const f = lat * RAD, l = (lon - lon0) * RAD, f0 = lat0 * RAD;
+  const cosc = Math.sin(f0) * Math.sin(f) + Math.cos(f0) * Math.cos(f) * Math.cos(l);
+  return {
+    x: R * Math.cos(f) * Math.sin(l),
+    y: -R * (Math.cos(f0) * Math.sin(f) - Math.sin(f0) * Math.cos(f) * Math.cos(l)),
+    visivel: cosc > 0
+  };
+}
+// Desenha uma linha de pontos [lon,lat], cortando o que fica atrás da esfera
+function caminho(pontos, lon0, lat0, passo) {
+  let d = '', aberto = false;
+  for (let i = 0; i < pontos.length; i++) {
+    const a = pontos[i], b = pontos[i + 1] || a;
+    const n = i < pontos.length - 1 ? Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / passo)) : 1;
+    for (let k = 0; k < n; k++) {
+      const t = k / n;
+      const p = projetar(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, lon0, lat0);
+      if (p.visivel) { d += (aberto ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); aberto = true; }
+      else aberto = false;
+    }
+  }
+  return d;
+}
+
+function desenharGrade(lon0, lat0) {
+  let d = '';
+  for (let lon = -180; lon < 180; lon += 15) {          // meridianos
+    const linha = []; for (let lat = -90; lat <= 90; lat += 3) linha.push([lon, lat]);
+    d += caminho(linha, lon0, lat0, 3);
+  }
+  for (let lat = -75; lat <= 75; lat += 15) {            // paralelos
+    const linha = []; for (let lon = -180; lon <= 180; lon += 3) linha.push([lon, lat]);
+    d += caminho(linha, lon0, lat0, 3);
+  }
+  return d;
+}
+function desenharContinentes(lon0, lat0) {
+  return CONTINENTES.map(c => caminho(c, lon0, lat0, 1.5)).join('');
+}
+// Área preenchida de cada continente (para tirar a grade de dentro deles).
+// Pontos atrás da esfera são puxados para a borda, assim a forma fecha certinho.
+function areaContinentes(lon0, lat0) {
+  let d = '';
+  for (const c of CONTINENTES) {
+    let parte = '', algumVisivel = false;
+    for (let i = 0; i < c.length - 1; i++) {
+      const a = c[i], b = c[i + 1];
+      const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5));
+      for (let k = 0; k < n; k++) {
+        const t = k / n;
+        const p = projetar(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, lon0, lat0);
+        if (p.visivel) algumVisivel = true;
+        else { const m = Math.hypot(p.x, p.y) || 1; p.x = p.x / m * R; p.y = p.y / m * R; }
+        parte += (parte ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1);
+      }
+    }
+    if (algumVisivel) d += parte + 'Z';
+  }
+  return d;
+}
+
+/* ===== Pontinhos dentro dos continentes (mesmo estilo do feto) =====
+   Uma grade de pontos em longitude/latitude; só ficam os que caem dentro de
+   algum continente. Cada ponto vai para um de 3 grupos que cintilam em tempos
+   diferentes. Como estão presos ao mapa, giram junto com o globo. */
+function dentro(lon, lat, poli) {
+  let d = false;
+  for (let i = 0, j = poli.length - 1; i < poli.length; j = i++) {
+    const [xi, yi] = poli[i], [xj, yj] = poli[j];
+    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) d = !d;
+  }
+  return d;
+}
+const PONTOS = [];
+(function () {
+  let semente = 7;
+  const aleatorio = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
+  const terras = CONTINENTES.slice(0, -1);           // sem o anel da Antártida
+  for (let lat = -62; lat <= 84; lat += 3.2) {
+    const desloc = (Math.round(lat / 3.2) % 2) * 1.6; // linhas alternadas, como no feto
+    for (let lon = -180; lon < 180; lon += 3.2) {
+      const lo = lon + desloc;
+      if (terras.some(p => dentro(lo, lat, p)) && aleatorio() < 0.55) {
+        PONTOS.push({ lon: lo, lat, grupo: Math.floor(aleatorio() * 3), r: 0.9 + aleatorio() * 0.9 });
+      }
+    }
+  }
+  for (let lon = -180; lon < 180; lon += 5) {          // alguns na Antártida
+    if (aleatorio() < 0.5) PONTOS.push({ lon, lat: -76 - aleatorio() * 8, grupo: Math.floor(aleatorio() * 3), r: 0.9 + aleatorio() * 0.9 });
+  }
+})();
+function desenharPontos(lon0, lat0) {
+  const d = ['', '', ''];
+  const f0 = lat0 * RAD;
+  for (const p of PONTOS) {
+    const q = projetar(p.lon, p.lat, lon0, lat0);
+    if (!q.visivel) continue;
+    // quanto mais perto da borda, menor o ponto (efeito de esfera)
+    const f = p.lat * RAD, l = (p.lon - lon0) * RAD;
+    const cosc = Math.sin(f0) * Math.sin(f) + Math.cos(f0) * Math.cos(f) * Math.cos(l);
+    const r = p.r * (0.35 + 0.65 * cosc);
+    d[p.grupo] += 'M' + (q.x - r).toFixed(1) + ' ' + q.y.toFixed(1) +
+      'a' + r.toFixed(2) + ' ' + r.toFixed(2) + ' 0 1 0 ' + (2 * r).toFixed(2) + ' 0' +
+      'a' + r.toFixed(2) + ' ' + r.toFixed(2) + ' 0 1 0 ' + (-2 * r).toFixed(2) + ' 0';
+  }
+  return d;
+}
+
+/* ===== Montagem do SVG ===== */
+// Inclinação do globo em graus (negativo = o polo norte tomba para a esquerda).
+// -30 deixa o topo apontando para as 11h; -60 seria exatamente 10h.
+const INCLINACAO = -30;
+const svg = document.getElementById('globo');
+svg.innerHTML = `
+  <defs>
+    <radialGradient id="pl-esfera" cx="40%" cy="35%" r="70%">
+      <stop offset="0"    stop-color="#3f9bff"/>
+      <stop offset="0.55" stop-color="#1250c4"/>
+      <stop offset="1"    stop-color="#04123a"/>
+    </radialGradient>
+    <radialGradient id="pl-aura" r="50%">
+      <stop offset="0.78" stop-color="#2f8bff" stop-opacity="0"/>
+      <stop offset="0.82" stop-color="#2f8bff" stop-opacity="0.55"/>
+      <stop offset="1"    stop-color="#2f8bff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="pl-recorte"><circle r="${R}"/></clipPath>
+
+    <!-- Brilho que sobe: borrão mais alto que largo, deslocado para cima -->
+    <filter id="pl-brilho" x="-30%" y="-40%" width="160%" height="170%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2 6" result="b1"/>
+      <feOffset in="b1" dy="-5" result="b1u"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="5 14" result="b2"/>
+      <feOffset in="b2" dy="-12" result="b2u"/>
+      <feMerge><feMergeNode in="b2u"/><feMergeNode in="b1u"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- Brilho forte do feixe -->
+    <filter id="pl-feixe-brilho" x="-30%" y="-60%" width="160%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3 16" result="f1"/>
+      <feOffset in="f1" dy="-18" result="f1u"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="1.5 4" result="f2"/>
+      <feMerge><feMergeNode in="f1u"/><feMergeNode in="f2"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <!-- Faixa de luz que atravessa o globo de baixo para cima -->
+    <linearGradient id="pl-faixa" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0"   stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#fff" stop-opacity="0.9"/>
+      <stop offset="0.6" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1"   stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="pl-mascara-feixe" maskUnits="userSpaceOnUse" x="-320" y="-340" width="640" height="680">
+      <rect x="-320" width="640" height="120" fill="url(#pl-faixa)">
+        <animate attributeName="y" from="300" to="-420" dur="3.2s" repeatCount="indefinite"/>
+      </rect>
+    </mask>
+  </defs>
+
+  <circle r="${R * 1.22}" fill="url(#pl-aura)"/>
+  <circle r="${R}" fill="url(#pl-esfera)"/>
+  <!-- Grade só no oceano: a máscara apaga a grade onde há continente -->
+  <mask id="pl-mascara-oceano" maskUnits="userSpaceOnUse" x="-300" y="-300" width="600" height="600">
+    <rect x="-300" y="-300" width="600" height="600" fill="#fff"/>
+    <path id="pl-area-continentes" fill="#000" transform="rotate(${INCLINACAO})"/>
+  </mask>
+  <g clip-path="url(#pl-recorte)" mask="url(#pl-mascara-oceano)">
+    <path id="pl-grade" fill="none" stroke="#000" stroke-width="1.6" stroke-opacity="0.85"
+          transform="rotate(${INCLINACAO})"/>
+  </g>
+  <circle r="${R}" fill="none" stroke="#9fd4ff" stroke-width="2" opacity="0.75"/>
+  <!-- O filtro fica no grupo (sem giro), assim o brilho sobe reto na tela mesmo com o globo inclinado -->
+  <g filter="url(#pl-brilho)">
+    <path id="pl-continentes" fill="none" stroke="#fff" stroke-width="2.4"
+          stroke-linejoin="round" stroke-linecap="round" transform="rotate(${INCLINACAO})"/>
+  </g>
+  <g class="pl-pontos" transform="rotate(${INCLINACAO})" fill="#fff">
+    <path class="pl-p1"/><path class="pl-p2"/><path class="pl-p3"/>
+  </g>
+  <g mask="url(#pl-mascara-feixe)">
+    <g filter="url(#pl-feixe-brilho)">
+      <path id="pl-continentes-feixe" fill="none" stroke="#fff" stroke-width="3.5"
+            stroke-linejoin="round" stroke-linecap="round" transform="rotate(${INCLINACAO})"/>
+    </g>
+  </g>
+`;
+
+const grade = document.getElementById('pl-grade');
+const cont = document.getElementById('pl-continentes');
+const contFeixe = document.getElementById('pl-continentes-feixe');
+const area = document.getElementById('pl-area-continentes');
+const gruposPontos = [...svg.querySelectorAll('.pl-pontos path')];
+let lon0 = -45;
+const LAT0 = 12;
+function render() {
+  grade.setAttribute('d', desenharGrade(lon0, LAT0));
+  const d = desenharContinentes(lon0, LAT0);
+  cont.setAttribute('d', d);
+  contFeixe.setAttribute('d', d);
+  area.setAttribute('d', areaContinentes(lon0, LAT0));
+  const pts = desenharPontos(lon0, LAT0);
+  gruposPontos.forEach((g, i) => g.setAttribute('d', pts[i]));
+}
+render();
+
+const girar = document.getElementById('girar');
+let ultimo = performance.now();
+function quadro(agora) {
+  if (girar.checked) { lon0 -= (agora - ultimo) * 0.006; render(); }
+  ultimo = agora;
+  requestAnimationFrame(quadro);
+}
+requestAnimationFrame(quadro);
+
+document.getElementById('mostrarNumero').addEventListener('change', e => {
+  document.getElementById('numero').hidden = !e.target.checked;
+});
+</script>
+</body>
+</html>

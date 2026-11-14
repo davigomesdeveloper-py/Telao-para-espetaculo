@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- Idioma da página: português do Brasil -->
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fora de Órbita | Telão</title>
+
+  <!--
+    Fonte tecnológica e legível (Rajdhani).
+    Se tiver internet, ela carrega sozinha.
+    Para funcionar 100% sem internet no dia do evento:
+    baixe a fonte, coloque em uma pasta "fonts" e use @font-face no CSS.
+    Sem a fonte, o navegador usa uma fonte parecida do sistema.
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Estilos do projeto -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- Área principal da página -->
+  <main id="app">
+
+    <!--
+      PALCO: é a "tela" do telão, sempre em proporção 16:9.
+      Tudo o que aparece no telão acontece aqui dentro.
+    -->
+    <section id="palco" class="pausado" aria-live="polite" aria-label="Telão do espetáculo">
+
+      <!-- Cantos decorativos (moldura tecnológica) -->
+      <span class="moldura moldura-1"></span>
+      <span class="moldura moldura-2"></span>
+      <span class="moldura moldura-3"></span>
+      <span class="moldura moldura-4"></span>
+
+      <!-- O JavaScript coloca aqui cada cena do roteiro -->
+      <div id="cenas"></div>
+
+      <!-- Tela inicial: botão para começar (some quando a história roda) -->
+      <div id="inicio">
+        <button id="btn-iniciar" type="button">▶ Iniciar</button>
+      </div>
+
+    </section>
+
+    <!--
+      CONTROLES: ficam escondidos quando entra em tela cheia,
+      para o telão mostrar só o conteúdo.
+    -->
+    <nav class="controles" aria-label="Controles do telão">
+      <button type="button" data-acao="anterior" title="Cena anterior (seta esquerda)">⏮ Anterior</button>
+      <button type="button" data-acao="alternar" id="btn-alternar" title="Rodar ou pausar (barra de espaço)">▶ Rodar</button>
+      <button type="button" data-acao="proxima" title="Próxima cena (seta direita)">Próxima ⏭</button>
+      <button type="button" data-acao="reiniciar" title="Voltar ao começo (R)">↻ Reiniciar</button>
+      <button type="button" data-acao="tela-cheia" title="Tela cheia (F)">⛶ Tela cheia</button>
+    </nav>
+
+  </main>
+
+  <!-- Scripts: o roteiro vem primeiro, depois o feto, o planeta, os desenhos SVG e, por último, o "motor" -->
+  <script src="roteiro.js"></script>
+  <script src="feto-svg.js"></script>
+  <script src="planeta-svg.js"></script>
+  <script src="corpo-svg.js"></script>
+  <script src="svg.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>

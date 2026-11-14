@@ -1,0 +1,1053 @@
+/* =====================================================================
+   ESTILOS DO TELÃO "FORA DE ÓRBITA"
+   Paleta: azul, branco e vermelho (só em alguns trechos).
+   Cada propriedade fica em uma linha própria para facilitar a leitura.
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1) CORES E FONTE (variáveis usadas no arquivo todo)
+   --------------------------------------------------------------------- */
+:root {
+  --azul-fundo: #020a1f;
+  --azul-medio: #0b2a66;
+  --azul-neon: #2f8bff;
+  --azul-claro: #8fd0ff;
+  --branco: #ffffff;
+  --vermelho: #ff3b3b;
+  --fonte: "Rajdhani", "Segoe UI", Arial, sans-serif;
+}
+
+
+/* ---------------------------------------------------------------------
+   2) BASE DA PÁGINA
+   --------------------------------------------------------------------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: #000000;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--fonte);
+  color: var(--branco);
+}
+
+/* Em tela cheia, o mouse também some */
+body.tela-cheia {
+  cursor: none;
+}
+
+#app {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+
+/* ---------------------------------------------------------------------
+   3) PALCO (a tela do telão, sempre 16:9)
+   "--u" é 1% da largura do palco. Todos os tamanhos usam essa unidade,
+   então o telão se ajusta a qualquer tamanho de tela sem distorcer.
+   --------------------------------------------------------------------- */
+#palco {
+  --u: min(1vw, 1.7778vh);
+  position: relative;
+  width: calc(var(--u) * 100);
+  height: calc(var(--u) * 56.25);
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, var(--azul-medio) 0%, var(--azul-fundo) 72%);
+}
+
+/* Grade tecnológica ao fundo */
+#palco::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(47, 139, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47, 139, 255, 0.08) 1px, transparent 1px);
+  background-size: calc(var(--u) * 4) calc(var(--u) * 4);
+  pointer-events: none;
+}
+
+/* Linha de luz que desce devagar pela tela (efeito de monitor) */
+#palco::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--u) * 6);
+  background: linear-gradient(to bottom, transparent, rgba(143, 208, 255, 0.07), transparent);
+  animation: descer-linha 7s linear infinite;
+  pointer-events: none;
+}
+
+/* Pausado: congela TODAS as animações do palco */
+#palco.pausado *,
+#palco.pausado::after {
+  animation-play-state: paused !important;
+}
+
+
+/* ---------------------------------------------------------------------
+   4) MOLDURA NOS CANTOS
+   --------------------------------------------------------------------- */
+.moldura {
+  position: absolute;
+  width: calc(var(--u) * 3);
+  height: calc(var(--u) * 3);
+  border: 2px solid var(--azul-neon);
+  opacity: 0.7;
+  z-index: 5;
+}
+
+.moldura-1 {
+  top: calc(var(--u) * 1.5);
+  left: calc(var(--u) * 1.5);
+  border-right: none;
+  border-bottom: none;
+}
+
+.moldura-2 {
+  top: calc(var(--u) * 1.5);
+  right: calc(var(--u) * 1.5);
+  border-left: none;
+  border-bottom: none;
+}
+
+.moldura-3 {
+  bottom: calc(var(--u) * 1.5);
+  left: calc(var(--u) * 1.5);
+  border-right: none;
+  border-top: none;
+}
+
+.moldura-4 {
+  bottom: calc(var(--u) * 1.5);
+  right: calc(var(--u) * 1.5);
+  border-left: none;
+  border-top: none;
+}
+
+
+/* ---------------------------------------------------------------------
+   5) CENAS (uma por vez, uma sobre a outra durante a troca)
+   --------------------------------------------------------------------- */
+#cenas {
+  position: absolute;
+  inset: 0;
+}
+
+.cena {
+  position: absolute;
+  inset: 0;
+}
+
+/* Cena que está saindo: some devagar */
+.cena.saindo {
+  animation: sair 0.6s ease forwards;
+}
+
+.visual {
+  position: absolute;
+  inset: 0;
+  animation: aparecer 0.8s ease both;
+}
+
+/* Desenho mais apagado, para o texto ganhar destaque */
+.visual-fundo {
+  opacity: 0.35;
+}
+
+
+/* ---------------------------------------------------------------------
+   6) TEXTOS
+   --------------------------------------------------------------------- */
+.texto {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1);
+  padding: calc(var(--u) * 4) calc(var(--u) * 10);
+  text-align: center;
+  align-items: center;
+}
+
+/* Texto na parte de baixo da tela */
+.texto-baixo {
+  justify-content: flex-end;
+  padding-bottom: calc(var(--u) * 5);
+  background: linear-gradient(to top, rgba(2, 10, 31, 0.85) 0%, transparent 45%);
+}
+
+/* Texto no meio da tela */
+.texto-centro {
+  justify-content: center;
+}
+
+/* Cada linha entra com um leve desfoque (o atraso vem do JavaScript) */
+.linha {
+  max-width: calc(var(--u) * 80);
+  line-height: 1.2;
+  text-shadow: 0 0 calc(var(--u) * 1.2) rgba(47, 139, 255, 0.8);
+  animation: entrar 1s ease both;
+  animation-delay: var(--atraso, 0ms);
+}
+
+/* Fala comum */
+.linha-fala {
+  font-size: calc(var(--u) * 2.9);
+  font-weight: 600;
+  color: var(--branco);
+}
+
+/* Frase de destaque */
+.linha-destaque {
+  font-size: calc(var(--u) * 4.6);
+  font-weight: 700;
+  color: var(--branco);
+  letter-spacing: 0.04em;
+}
+
+/* Alerta em vermelho */
+.linha-alerta {
+  font-size: calc(var(--u) * 5.2);
+  font-weight: 700;
+  color: var(--vermelho);
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 calc(var(--u) * 1.6) rgba(255, 59, 59, 0.75);
+}
+
+
+/* ---------------------------------------------------------------------
+   7) DESENHOS SVG: ESTILOS COMUNS
+   --------------------------------------------------------------------- */
+
+/* Desenho grande no centro da tela */
+.svg-central {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: calc(var(--u) * 42);
+  height: calc(var(--u) * 42);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+
+/* Fica maior quando está de fundo (Deus no telão) */
+.visual-fundo .svg-central {
+  top: 50%;
+  width: calc(var(--u) * 54);
+  height: calc(var(--u) * 54);
+}
+
+/* Todos os traços dos SVGs começam sem preenchimento */
+.svg-central circle,
+.svg-central path,
+.svg-central line,
+.svg-central ellipse {
+  fill: none;
+  stroke: var(--azul-claro);
+  stroke-width: 1.5;
+}
+
+.tracejado {
+  stroke-dasharray: 3 9;
+  opacity: 0.6;
+}
+
+.tracejado-fino {
+  stroke-dasharray: 1 6;
+  opacity: 0.8;
+}
+
+.arco {
+  stroke: var(--branco);
+  stroke-width: 3;
+}
+
+.linha-azul {
+  stroke: var(--azul-neon);
+}
+
+.svg-central .ponto {
+  fill: var(--branco);
+  stroke: none;
+}
+
+/* Grupos que giram em torno do centro */
+.anel,
+.raios {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.anel-lento {
+  animation: girar 40s linear infinite;
+}
+
+.anel-rapido {
+  animation: girar 14s linear infinite reverse;
+}
+
+.pulsar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulsar 3s ease-in-out infinite;
+}
+
+
+/* ---------------------------------------------------------------------
+   8) FETO E TRANSIÇÃO
+   --------------------------------------------------------------------- */
+
+/* Feto animado (vem do feto-svg.js): centralizado, acima das falas */
+.feto-animado {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: calc(var(--u) * 30); /* desenho em pé (500x636): 30u de largura dá ~38u de altura */
+  transform: translate(-50%, -50%);
+}
+
+.feto-animado svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Contorno que se desenha sozinho */
+.desenha {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  fill: rgba(47, 139, 255, 0.12);
+  animation: desenhar 4s ease forwards;
+}
+
+/* O cordão não leva preenchimento */
+.svg-central .cordao {
+  fill: none;
+}
+
+/* TRANSIÇÃO (scanner do feto para o corpo de luz)
+   --scan-atraso: quanto tempo o feto fica parado antes do scanner começar
+   --scan-dur:    quanto tempo a linha leva para descer (maior = mais devagar)
+   Se mudar esses tempos, ajuste também "duracao" e "atraso" da cena no roteiro.js. */
+.transicao {
+  --scan-atraso: 1.5s;
+  --scan-dur: 7s;
+  --scan-curva: cubic-bezier(0.45, 0, 0.55, 1);
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: calc(var(--u) * 30);   /* mesmo tamanho e lugar do .feto-animado */
+  aspect-ratio: 500 / 636;      /* mesma proporção do desenho do feto */
+  transform: translate(-50%, -50%);
+}
+
+/* Sem fade de entrada: o feto já está na tela (cena anterior), então ele só "continua" */
+.visual-transicao .visual {
+  animation: none;
+}
+
+.transicao-camada {
+  position: absolute;
+  inset: 0;
+}
+
+.transicao-camada svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* O feto entra já desenhado (sem refazer a animação de desenhar da cena anterior) */
+.transicao .feto3 .f3-contorno {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+
+.transicao .feto3 .f3-pontos {
+  animation: none;
+}
+
+/* Feto: a parte que a linha já passou vai sumindo (recorte cresce de cima para baixo) */
+.transicao-feto {
+  animation: tr-esconder-feto var(--scan-dur) var(--scan-curva) var(--scan-atraso) both;
+}
+
+/* Corpo: aparece acima da linha; no fim dá um brilho e assenta */
+.transicao-corpo {
+  animation:
+    tr-mostrar-corpo var(--scan-dur) var(--scan-curva) var(--scan-atraso) both,
+    tr-acender 1.6s ease-out calc(var(--scan-atraso) + var(--scan-dur)) both;
+}
+
+/* A linha de luz do scanner, com um rastro suave acima dela */
+.transicao-scan {
+  position: absolute;
+  left: -18%;
+  right: -18%;
+  top: 0;
+  height: calc(var(--u) * 0.35);
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(191, 230, 255, 0), #bfe6ff 18%, #ffffff 50%, #bfe6ff 82%, rgba(191, 230, 255, 0));
+  filter:
+    drop-shadow(0 0 calc(var(--u) * 0.6) rgba(143, 208, 255, 0.95))
+    drop-shadow(0 0 calc(var(--u) * 1.8) rgba(47, 139, 255, 0.7));
+  opacity: 0;
+  pointer-events: none;
+  animation: tr-scan var(--scan-dur) var(--scan-curva) var(--scan-atraso) both;
+}
+
+.transicao-scan::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 50%;
+  height: calc(var(--u) * 6);
+  background: linear-gradient(to top, rgba(143, 208, 255, 0.3), rgba(143, 208, 255, 0));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+}
+
+
+/* ---------------------------------------------------------------------
+   9) DEUS (luz com raios)
+   --------------------------------------------------------------------- */
+.deus line {
+  stroke: var(--azul-claro);
+  stroke-width: 2;
+}
+
+
+/* ---------------------------------------------------------------------
+   10) ONDA DE VOZ
+   --------------------------------------------------------------------- */
+.svg-onda {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: calc(var(--u) * 50);
+  height: calc(var(--u) * 18);
+  transform: translate(-50%, -50%);
+}
+
+.svg-onda rect {
+  fill: var(--azul-claro);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: barra 1s ease-in-out infinite alternate;
+}
+
+
+/* ---------------------------------------------------------------------
+   11) FOTOS (multidão de rostos)
+   --------------------------------------------------------------------- */
+.grade-fotos {
+  position: absolute;
+  inset: calc(var(--u) * 2);
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  gap: calc(var(--u) * 0.6);
+}
+
+.bloco-foto {
+  overflow: hidden;
+  border: 1px solid rgba(143, 208, 255, 0.45);
+  background: rgba(11, 42, 102, 0.55);
+  filter: hue-rotate(calc(var(--tom, 0) * 1deg));
+  animation: surgir-bloco 0.6s ease both;
+  animation-delay: var(--atraso, 0ms);
+}
+
+.bloco-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Silhueta (usada no lugar das fotos) */
+.silhueta {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.silhueta circle,
+.silhueta path {
+  fill: rgba(47, 139, 255, 0.28);
+  stroke: var(--azul-claro);
+  stroke-width: 1.5;
+}
+
+/* Frase por cima das fotos, com fundo escuro para dar leitura */
+.visual-fotos .linha-destaque {
+  padding: calc(var(--u) * 1) calc(var(--u) * 3);
+  background: rgba(2, 10, 31, 0.78);
+  border: 1px solid var(--azul-neon);
+}
+
+
+/* ---------------------------------------------------------------------
+   12) CARTÃO DO JOVEM
+   --------------------------------------------------------------------- */
+.jovem {
+  position: absolute;
+  top: calc(var(--u) * 6);
+  left: calc(var(--u) * 10);
+  right: calc(var(--u) * 10);
+  display: flex;
+  align-items: stretch;
+  gap: calc(var(--u) * 5);
+}
+
+/* Moldura onde fica a foto ou a silhueta */
+.jovem-moldura {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(var(--u) * 24);
+  height: calc(var(--u) * 32);
+  background: rgba(11, 42, 102, 0.55);
+  border: 1px solid rgba(143, 208, 255, 0.5);
+  animation: surgir-bloco 0.9s ease both;
+}
+
+.jovem-moldura img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Cantos da moldura da foto */
+.canto {
+  position: absolute;
+  width: calc(var(--u) * 2);
+  height: calc(var(--u) * 2);
+  border: 3px solid var(--azul-neon);
+}
+
+.canto-1 {
+  top: -3px;
+  left: -3px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.canto-2 {
+  top: -3px;
+  right: -3px;
+  border-left: none;
+  border-bottom: none;
+}
+
+.canto-3 {
+  bottom: -3px;
+  left: -3px;
+  border-right: none;
+  border-top: none;
+}
+
+.canto-4 {
+  bottom: -3px;
+  right: -3px;
+  border-left: none;
+  border-top: none;
+}
+
+/* Dados ao lado da foto */
+.jovem-dados {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+}
+
+.jovem-numero {
+  font-size: calc(var(--u) * 3.4);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--vermelho);
+  animation: entrar 0.8s ease 0.3s both;
+}
+
+.dado {
+  animation: entrar 0.8s ease both;
+}
+
+/* Nome, depois idade/sexo, depois missão (o 1º bloco é o número "JOVEM n") */
+.dado:nth-of-type(2) {
+  animation-delay: 0.6s;
+}
+
+.dado:nth-of-type(3) {
+  animation-delay: 0.9s;
+}
+
+.dado-missao {
+  animation-delay: 1.3s;
+}
+
+.dado-linha {
+  display: flex;
+  gap: calc(var(--u) * 8);
+}
+
+.jovem-dados dt {
+  font-size: calc(var(--u) * 1.5);
+  font-weight: 500;
+  color: var(--azul-claro);
+}
+
+.jovem-dados dd {
+  font-size: calc(var(--u) * 3.6);
+  font-weight: 700;
+  color: var(--branco);
+}
+
+/* A missão é o dado mais importante, então ganha mais destaque */
+.dado-missao dd {
+  font-size: calc(var(--u) * 5);
+  color: var(--azul-claro);
+  text-shadow: 0 0 calc(var(--u) * 1.2) rgba(47, 139, 255, 0.9);
+}
+
+
+/* ---------------------------------------------------------------------
+   13) PLANETA
+   --------------------------------------------------------------------- */
+.planeta {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--u) * 60);
+  height: calc(var(--u) * 60);
+  margin-left: calc(var(--u) * -30);
+  margin-top: calc(var(--u) * -30);
+  animation: crescer var(--dur, 6000ms) linear both;
+}
+
+.planeta svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Partes do globo (o desenho vem de planeta-svg.js) */
+.pl-grade {
+  fill: none;
+  stroke: #000;
+  stroke-width: 1.6;
+  stroke-opacity: 0.85;
+}
+
+.pl-borda {
+  fill: none;
+  stroke: #9fd4ff;
+  stroke-width: 2;
+  opacity: 0.75;
+}
+
+.pl-contorno {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.pl-contorno-feixe {
+  stroke-width: 3.5;
+}
+
+/* Feixe de luz passando de baixo para cima */
+.pl-faixa {
+  animation: feixe-subindo 3.2s linear infinite;
+}
+
+/* Pontinhos dos continentes cintilando em 3 tempos (como no feto) */
+.pl-pontos path {
+  fill: #fff;
+  opacity: 0.3;
+  animation: cintilar-pontos 3.2s ease-in-out infinite;
+}
+
+.pl-pontos .pl-p2 {
+  animation-delay: 1.07s;
+}
+
+.pl-pontos .pl-p3 {
+  animation-delay: 2.13s;
+}
+
+
+/* ---------------------------------------------------------------------
+   14) CONTAGEM REGRESSIVA
+   --------------------------------------------------------------------- */
+.contagem {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--u) * 28);
+  height: calc(var(--u) * 28);
+  margin-left: calc(var(--u) * -14);
+  margin-top: calc(var(--u) * -14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contagem svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.anel-fundo {
+  fill: rgba(2, 10, 31, 0.6);
+  stroke: rgba(255, 59, 59, 0.3);
+  stroke-width: 3;
+}
+
+/* Anel vermelho que se esvazia durante 1 segundo */
+.anel-tempo {
+  fill: none;
+  stroke: var(--vermelho);
+  stroke-width: 5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: esvaziar var(--dur, 1000ms) linear forwards;
+}
+
+.numero {
+  position: relative;
+  font-size: calc(var(--u) * 17);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--vermelho);
+  text-shadow: 0 0 calc(var(--u) * 2) rgba(255, 59, 59, 0.85);
+  animation: batida 0.5s ease-out both;
+}
+
+
+/* ---------------------------------------------------------------------
+   15) TELA INICIAL (botão de iniciar)
+   --------------------------------------------------------------------- */
+#inicio {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* O atributo hidden precisa vencer o display:flex acima */
+#inicio[hidden] {
+  display: none;
+}
+
+/* Em tela cheia a tela inicial também some (use a barra de espaço para começar) */
+body.tela-cheia #inicio {
+  display: none;
+}
+
+#btn-iniciar {
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 4);
+  font-family: var(--fonte);
+  font-size: calc(var(--u) * 3.2);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--branco);
+  background: rgba(47, 139, 255, 0.2);
+  border: 2px solid var(--azul-neon);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+#btn-iniciar:hover {
+  background: rgba(47, 139, 255, 0.45);
+}
+
+
+/* ---------------------------------------------------------------------
+   16) BARRA DE CONTROLES
+   Some em tela cheia, para o telão mostrar só o conteúdo.
+   --------------------------------------------------------------------- */
+.controles {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(2, 10, 31, 0.85);
+  border: 1px solid rgba(47, 139, 255, 0.5);
+}
+
+body.tela-cheia .controles {
+  display: none;
+}
+
+.controles button {
+  padding: 8px 14px;
+  font-family: var(--fonte);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--branco);
+  background: rgba(47, 139, 255, 0.18);
+  border: 1px solid var(--azul-neon);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.controles button:hover {
+  background: rgba(47, 139, 255, 0.45);
+}
+
+/* Foco visível para quem usa o teclado */
+.controles button:focus-visible,
+#btn-iniciar:focus-visible {
+  outline: 3px solid var(--branco);
+  outline-offset: 2px;
+}
+
+
+/* ---------------------------------------------------------------------
+   17) ANIMAÇÕES
+   --------------------------------------------------------------------- */
+
+/* Texto entrando: sobe um pouco e perde o desfoque */
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 1.5));
+    filter: blur(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* Cena saindo */
+@keyframes sair {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* Desenho aparecendo */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Gira 360 graus */
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Cresce e diminui de leve, como respirando */
+@keyframes pulsar {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* Traço sendo desenhado */
+@keyframes desenhar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Scanner: a linha vai de -10% a 110% da altura, e os recortes seguem exatamente a linha.
+   (As laterais negativas deixam o brilho dos desenhos passar da caixa.) */
+@keyframes tr-esconder-feto {
+  from {
+    clip-path: inset(-10% -60% -20% -60%);
+  }
+
+  to {
+    clip-path: inset(110% -60% -20% -60%);
+  }
+}
+
+/* Scanner: corpo aparece de cima para baixo */
+@keyframes tr-mostrar-corpo {
+  from {
+    clip-path: inset(-20% -60% 110% -60%);
+  }
+
+  to {
+    clip-path: inset(-20% -60% -10% -60%);
+  }
+}
+
+/* Corpo recém-formado brilha um pouco mais e depois assenta */
+@keyframes tr-acender {
+  from {
+    filter: brightness(1.25);
+  }
+
+  to {
+    filter: brightness(1);
+  }
+}
+
+/* Linha de luz descendo de cima a baixo do desenho */
+@keyframes tr-scan {
+  from {
+    top: -10%;
+    opacity: 0;
+  }
+
+  6% {
+    opacity: 1;
+  }
+
+  94% {
+    opacity: 1;
+  }
+
+  to {
+    top: 110%;
+    opacity: 0;
+  }
+}
+
+/* Barras da onda de voz */
+@keyframes barra {
+  from {
+    transform: scaleY(0.12);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Foto/bloco aparecendo com um leve zoom */
+@keyframes surgir-bloco {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Planeta crescendo durante a cena */
+@keyframes crescer {
+  from {
+    transform: scale(var(--ini, 0.5));
+  }
+
+  to {
+    transform: scale(var(--fim, 0.7));
+  }
+}
+
+/* Feixe de luz do planeta subindo pelo globo */
+@keyframes feixe-subindo {
+  from {
+    transform: translateY(300px);
+  }
+
+  to {
+    transform: translateY(-420px);
+  }
+}
+
+/* Pontinhos dos continentes acendendo e apagando */
+@keyframes cintilar-pontos {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Anel da contagem se esvaziando */
+@keyframes esvaziar {
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Número da contagem "batendo" ao aparecer */
+@keyframes batida {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Linha de monitor descendo pela tela */
+@keyframes descer-linha {
+  from {
+    top: -10%;
+  }
+
+  to {
+    top: 110%;
+  }
+}
