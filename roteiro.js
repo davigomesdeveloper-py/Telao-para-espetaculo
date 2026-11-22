@@ -7,7 +7,8 @@
    - id:          nome da cena (só para você se organizar)
    - visual:      desenho que aparece (nome de svg.js) ou uma lista deles
                   Opções: 'sistema', 'feto', 'transicao', 'deus', 'onda',
-                          'fotos', 'jovem', 'planeta', 'contagem'
+                          'fotos', 'jovem', 'planeta', 'contagem', 'explosao'
+                  ('deus' = rosto de Cristo em low-poly, imagens/rosto-cristo.svg)
    - visualFundo: true = deixa o desenho mais apagado, para o texto brilhar
    - posicao:     onde o texto fica: 'baixo' (padrão) ou 'centro'
    - linhas:      lista de falas/textos. Cada uma tem:
@@ -37,35 +38,35 @@ const FOTOS = [];
 const JOVENS = [
   {
     numero: 1,
-    nome: 'Victor Santos',
-    idade: '24',
+    nome: 'Felipe Casimiro Carlesse',
+    idade: '15',
     sexo: 'Masculino',
     missao: 'RECRUTAR TRIPULANTES',
-    foto: 'imagens/1a2d6f139549a27ec8c7c7f5671b62c8.jpg'
+    foto: 'imagens/jovens/Felipe.jpeg'
   },
   {
     numero: 2,
-    nome: 'NOME DO JOVEM 2',
-    idade: '00',
-    sexo: 'SEXO',
+    nome: 'Geovanna Campos de Oliveira Teles',
+    idade: '20',
+    sexo: 'Feminino',
     missao: 'PERMANECER ATÉ O CÉU',
-    foto: ''
+    foto: 'imagens/jovens/Geovanna.jpeg'
   },
   {
     numero: 3,
-    nome: 'NOME DO JOVEM 3',
-    idade: '00',
-    sexo: 'SEXO',
+    nome: 'Igor da Silva Borges',
+    idade: '14',
+    sexo: 'Masculino',
     missao: 'ATENDER O SEU CHAMADO',
-    foto: ''
+    foto: 'imagens/jovens/Igor.jpeg'
   },
   {
     numero: 4,
-    nome: 'NOME DO JOVEM 4',
-    idade: '00',
-    sexo: 'SEXO',
+    nome: 'Katia Aparecida Bezerra Borges',
+    idade: '24',
+    sexo: 'Feminino',
     missao: 'SE ENTREGAR VERDADEIRAMENTE',
-    foto: ''
+    foto: 'imagens/jovens/Katia.jpeg'
   }
 ];
 
@@ -226,8 +227,21 @@ const ROTEIRO = [
   { id: 'contagem-2', visual: ['planeta', 'contagem'], planeta: [1.2, 1.5], numero: 2, duracao: 1000, linhas: [] },
   { id: 'contagem-1', visual: ['planeta', 'contagem'], planeta: [1.5, 2.2], numero: 1, duracao: 1000, linhas: [] },
 
+
+  /* ===== EXPLOSÃO =====
+     Clarão, bola de fogo, ondas de choque e faíscas; a tela treme.
+     O planeta continua do tamanho em que a contagem parou e some no clarão. */
+
   {
-    // Fim do trecho de teste: tela escura, pronta para a próxima cena (explosão)
+    id: 'explosao',
+    visual: ['planeta', 'explosao'],
+    planeta: [2.2, 2.6],
+    duracao: 5000,
+    linhas: []
+  },
+
+  {
+    // Fim do trecho: tela calma depois da explosão
     id: 'fim-do-trecho',
     visual: 'nenhum',
     duracao: 1800,

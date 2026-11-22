@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["C:/Users/Pichau/AppData/Local/Temp/claude/fa93c2d6ab09854d/e4d644fc-76ca-4417-9f78-973e0e5c1b12/scratchpad/servidor.js", "C:/Users/Pichau/Documents/Programação/Meus_projetos/Telão"],
       "port": 5178
+    },
+    {
+      "name": "telao2",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:/Users/Pichau/AppData/Local/Temp/claude/b93f8db6b3488eac/24910b26-bfaa-448e-a726-69cd332718eb/scratchpad/servidor.js", "C:/Users/Pichau/Documents/Programação/Meus_projetos/Telão parte 2", "5179"],
+      "port": 5179
     }
   ]
 }

@@ -5,7 +5,7 @@
 
    Atalhos do teclado (funcionam também em tela cheia):
    - Barra de espaço ... rodar / pausar
-   - Seta direita ou PageDown ... próxima cena
+   - Seta direita ou PageDown ... próxima cena (na primeira vez, começa)
    - Seta esquerda ou PageUp .... cena anterior
    - R ... reiniciar do começo
    - F ... entrar/sair da tela cheia
@@ -27,9 +27,6 @@ const TEMPO_DE_SAIDA = 600;        // tempo que a cena antiga leva para desapare
    --------------------------------------------------------------------- */
 const palco = document.getElementById('palco');
 const camadaCenas = document.getElementById('cenas');
-const telaInicio = document.getElementById('inicio');
-const botaoIniciar = document.getElementById('btn-iniciar');
-const botaoAlternar = document.getElementById('btn-alternar');
 
 
 /* ---------------------------------------------------------------------
@@ -151,9 +148,7 @@ function iniciar() {
   iniciado = true;
   rodando = true;
   palco.classList.remove('pausado');
-  telaInicio.hidden = true;
   camadaCenas.innerHTML = '';
-  atualizarBotao();
   mostrarCena(0);
 }
 
@@ -166,7 +161,6 @@ function pausar() {
   clearTimeout(temporizador);
   restante = restante - (Date.now() - marcaDeTempo);
   palco.classList.add('pausado');
-  atualizarBotao();
 }
 
 // Retoma de onde parou
@@ -178,7 +172,6 @@ function retomar() {
   palco.classList.remove('pausado');
   marcaDeTempo = Date.now();
   temporizador = setTimeout(proxima, Math.max(restante, 0));
-  atualizarBotao();
 }
 
 // Botão único de rodar/pausar
@@ -192,9 +185,11 @@ function alternar() {
   }
 }
 
-// Vai para a próxima cena (ou termina o trecho, se for a última)
+// Vai para a próxima cena (ou termina o trecho, se for a última).
+// Se a história ainda não começou, a primeira "próxima" começa do início.
 function proxima() {
   if (!iniciado) {
+    iniciar();
     return;
   }
   if (indice + 1 < ROTEIRO.length) {
@@ -219,18 +214,15 @@ function garantirRodando() {
   if (!rodando) {
     rodando = true;
     palco.classList.remove('pausado');
-    atualizarBotao();
   }
 }
 
-// Terminou o trecho: deixa a tela escura e mostra o botão de reiniciar
+// Terminou o trecho: a última cena fica na tela, sem botão nenhum.
+// (Seta direita começa de novo; R também reinicia.)
 function finalizar() {
   rodando = false;
   iniciado = false;
   clearTimeout(temporizador);
-  atualizarBotao();
-  botaoIniciar.textContent = '↻ Reiniciar';
-  telaInicio.hidden = false;
 }
 
 // Volta ao começo
@@ -239,10 +231,26 @@ function reiniciar() {
   iniciar();
 }
 
-// Troca o texto do botão conforme o estado
-function atualizarBotao() {
-  botaoAlternar.textContent = rodando ? '⏸ Pausar' : '▶ Rodar';
-}
+/* ---------------------------------------------------------------------
+   HUD: coordenadas que mudam devagar no canto (dá vida à interface,
+   igual à Parte 2). Param de mudar quando o telão está pausado.
+   --------------------------------------------------------------------- */
+(function animarCoordenadas() {
+  const coord = document.getElementById('hud-coord');
+  if (!coord) {
+    return;
+  }
+  let lat = -23.5505;
+  let lon = -46.6333;
+  setInterval(function () {
+    if (palco.classList.contains('pausado')) {
+      return;
+    }
+    lat += (Math.random() - 0.5) * 0.002;
+    lon += (Math.random() - 0.5) * 0.002;
+    coord.textContent = 'LAT ' + lat.toFixed(4) + ' · LON ' + lon.toFixed(4);
+  }, 450);
+})();
 
 
 /* ---------------------------------------------------------------------
@@ -259,30 +267,6 @@ function alternarTelaCheia() {
 // Quando entra ou sai da tela cheia, avisa o CSS por uma classe no body
 document.addEventListener('fullscreenchange', function () {
   document.body.classList.toggle('tela-cheia', Boolean(document.fullscreenElement));
-});
-
-
-/* ---------------------------------------------------------------------
-   Botões da tela
-   --------------------------------------------------------------------- */
-const acoes = {
-  'anterior': anterior,
-  'alternar': alternar,
-  'proxima': proxima,
-  'reiniciar': reiniciar,
-  'tela-cheia': alternarTelaCheia
-};
-
-document.querySelectorAll('[data-acao]').forEach(function (botao) {
-  botao.addEventListener('click', function () {
-    acoes[botao.dataset.acao]();
-    botao.blur(); // tira o foco, para a barra de espaço não clicar de novo
-  });
-});
-
-botaoIniciar.addEventListener('click', function () {
-  botaoIniciar.blur();
-  reiniciar();
 });
 
 

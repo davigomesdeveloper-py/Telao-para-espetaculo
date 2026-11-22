@@ -84,27 +84,14 @@ const VISUAIS = {
   },
 
 
-  /* DEUS (imagem): uma luz com raios que pulsa, sem forma humana */
+  /* DEUS: o rosto de Cristo em low-poly (imagens/rosto-cristo.svg),
+     o mesmo da Voz de Deus da Parte 2. Ele surge, "respira" devagar
+     e as bordas de baixo (ombros) somem num degradê. */
   deus: function () {
-    let raios = '';
-    for (let i = 0; i < 36; i++) {
-      const ponta = (i % 2) ? 170 : 200;
-      raios += '<line x1="0" y1="-90" x2="0" y2="-' + ponta + '" transform="rotate(' + (i * 10) + ')"></line>';
-    }
-
-    return '<svg class="svg-central deus" viewBox="-220 -220 440 440" aria-hidden="true">' +
-      '<defs>' +
-      '<radialGradient id="brilho-deus">' +
-      '<stop offset="0" stop-color="#ffffff"></stop>' +
-      '<stop offset="0.35" stop-color="#8fd0ff" stop-opacity="0.9"></stop>' +
-      '<stop offset="1" stop-color="#2f8bff" stop-opacity="0"></stop>' +
-      '</radialGradient>' +
-      '</defs>' +
-      '<circle r="210" fill="url(#brilho-deus)" class="pulsar"></circle>' +
-      '<g class="raios anel-lento">' + raios + '</g>' +
-      '<circle r="70" class="linha-azul"></circle>' +
-      '<circle r="26" fill="#ffffff"></circle>' +
-      '</svg>';
+    return '<div class="rosto-deus">' +
+      '<div class="rosto-halo"></div>' +
+      '<img class="rosto-cristo" src="imagens/rosto-cristo.svg" alt="" draggable="false">' +
+      '</div>';
   },
 
 
@@ -150,6 +137,7 @@ const VISUAIS = {
 
     return '<div class="jovem">' +
       '<div class="jovem-moldura">' + imagem +
+      '<span class="jovem-scan" aria-hidden="true"></span>' +
       '<span class="canto canto-1"></span><span class="canto canto-2"></span>' +
       '<span class="canto canto-3"></span><span class="canto canto-4"></span>' +
       '</div>' +
@@ -173,6 +161,43 @@ const VISUAIS = {
     const faixa = cena.planeta || [0.5, 0.7];
     return '<div class="planeta" style="--ini:' + faixa[0] + '; --fim:' + faixa[1] + '; --dur:' + duracao + 'ms">' +
       PLANETA_GLOBO.svg() +
+      '</div>';
+  },
+
+
+  /* EXPLOSÃO (logo depois do "1" da contagem):
+     clarão branco que toma a tela, bola de fogo, ondas de choque,
+     faíscas voando para todos os lados e a tela tremendo.
+     É tudo CSS (sem imagem), então também congela quando pausa. */
+  explosao: function () {
+    let faiscas = '';
+    const total = 110;
+    for (let i = 0; i < total; i++) {
+      // Números "aleatórios" fixos entre 0 e 1 (a explosão sai sempre igual)
+      const a = ((i * 0.618034) % 1);
+      const b = ((i * 73) % 100) / 100;
+      const c = ((i * 151 + 17) % 100) / 100;
+
+      const angulo = (i * 360 / total + a * 25).toFixed(1);   // direção
+      const distancia = (14 + b * 46).toFixed(1);             // até onde vai (em u)
+      const tamanho = (0.35 + c * 1.1).toFixed(2);            // espessura
+      const duracao = (1.1 + c * 1.9).toFixed(2);             // s
+      const atraso = (0.04 + a * 0.22).toFixed(2);            // s
+      const cor = (i % 6 === 0) ? 'azul' : (i % 3 === 0) ? 'branca' : 'fogo';
+
+      faiscas += '<span class="exp-faisca exp-' + cor + '" style="' +
+        '--ang:' + angulo + 'deg; --dist:' + distancia + '; --tam:' + tamanho + '; ' +
+        '--dur:' + duracao + 's; --atraso:' + atraso + 's"></span>';
+    }
+
+    return '<div class="explosao" aria-hidden="true">' +
+      '<div class="exp-fumaca"></div>' +
+      '<div class="exp-bola"></div>' +
+      '<div class="exp-onda exp-onda-1"></div>' +
+      '<div class="exp-onda exp-onda-2"></div>' +
+      '<div class="exp-onda exp-onda-3"></div>' +
+      '<div class="exp-faiscas">' + faiscas + '</div>' +
+      '<div class="exp-clarao"></div>' +
       '</div>';
   },
 
