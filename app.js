@@ -38,6 +38,7 @@ let rodando = false;    // está rodando (true) ou pausada (false)?
 let temporizador = null; // relógio que avisa quando é hora da próxima cena
 let restante = 0;       // quanto tempo falta para a cena atual terminar
 let marcaDeTempo = 0;   // momento em que o relógio foi (re)ligado
+let duracaoAtual = 0;   // duração total da cena atual
 
 
 /* ---------------------------------------------------------------------
@@ -123,7 +124,160 @@ function mostrarCena(numero) {
 
   camadaCenas.appendChild(montada.elemento);
   agendar(montada.duracao);
+  sincronizarNarracao();
 }
+
+
+/* ---------------------------------------------------------------------
+   NARRAÇÃO (áudio das cenas)
+   Cada cena pode ter no roteiro.js:
+     narracao: { arquivo, em, ate, atraso }
+       em .....: em que segundo do áudio a cena começa
+       ate ....: (opcional) segundo em que o trecho para
+       atraso .: (opcional) ms depois do início da cena para começar a tocar
+   - Cenas seguidas com o mesmo áudio tocam sem cortes.
+   - Pular/voltar cena e pausar: o áudio acompanha sozinho.
+   - Cena sem narração: o áudio para.
+   --------------------------------------------------------------------- */
+// Um "tocador" de áudio para cada arquivo de narração, todos carregados
+// ao abrir a página. Assim, trocar de um áudio para outro é instantâneo
+// (com um tocador só, o navegador demorava ~1,5s recarregando e cortava o começo).
+const tocadores = {};   // arquivo -> elemento de áudio
+let narrador = null;    // o tocador em uso agora
+
+(function prepararNarracoes() {
+  ROTEIRO.forEach(function (cena) {
+    const arquivo = cena.narracao && cena.narracao.arquivo;
+    if (!arquivo || tocadores[arquivo]) {
+      return;
+    }
+    const tocador = new Audio(arquivo);
+    tocador.preload = 'auto';
+    tocadores[arquivo] = tocador;
+    if (!narrador) {
+      narrador = tocador;
+    }
+
+    // Cópia na memória: deixa pular para qualquer segundo em qualquer servidor.
+    // (Abrindo direto do arquivo o navegador não deixa; aí toca o arquivo normal.)
+    fetch(arquivo)
+      .then(function (resposta) {
+        return resposta.blob();
+      })
+      .then(function (dados) {
+        if (tocador.paused) {
+          tocador.src = URL.createObjectURL(dados);
+        }
+      })
+      .catch(function () { });
+  });
+})();
+
+// Para todos os tocadores
+function pararNarracao() {
+  Object.keys(tocadores).forEach(function (arquivo) {
+    if (!tocadores[arquivo].paused) {
+      tocadores[arquivo].pause();
+    }
+  });
+}
+
+// Quanto tempo (ms) a cena atual já rodou, sem contar as pausas
+function tempoNaCena() {
+  const passou = rodando ? (Date.now() - marcaDeTempo) : 0;
+  return duracaoAtual - (restante - passou);
+}
+
+// O coração da narração: a cada instante, calcula em que segundo do áudio
+// a cena "deveria" estar e acerta o tocador (toca, para ou pula).
+// Assim pausar, pular cena, voltar cena e trechos com atraso funcionam sozinhos.
+function sincronizarNarracao() {
+  const cena = (iniciado && indice >= 0) ? ROTEIRO[indice] : null;
+  const n = cena && cena.narracao;
+  if (!n || !rodando) {
+    pararNarracao();
+    return;
+  }
+
+  // Tocador certo para esta cena (os outros ficam quietos)
+  const tocador = tocadores[n.arquivo];
+  if (narrador !== tocador) {
+    pararNarracao();
+    narrador = tocador;
+  }
+
+  const fimDoTrecho = (n.ate !== undefined) ? n.ate : (tocador.duration || Infinity);
+  const alvo = n.em + (tempoNaCena() - (n.atraso || 0)) / 1000;
+
+  // Antes do trecho começar ou depois que ele acabou: silêncio
+  if (alvo < n.em || alvo >= fimDoTrecho) {
+    if (!tocador.paused) {
+      tocador.pause();
+    }
+    return;
+  }
+  if (tocador.readyState < 1) {
+    return; // ainda carregando: o próximo tique resolve
+  }
+
+  // Só pula se estiver fora do ponto (assim cenas seguidas tocam sem cortes)
+  if (Math.abs(tocador.currentTime - alvo) > 0.35) {
+    tocador.currentTime = alvo;
+  }
+  if (tocador.paused) {
+    tocador.play().catch(avisarBloqueio);
+  }
+}
+
+setInterval(sincronizarNarracao, 50);
+
+// Se o navegador recusar o som, avisa no console (F12) em vez de ficar mudo em silêncio
+let jaAvisou = false;
+function avisarBloqueio(erro) {
+  if (erro && erro.name === 'AbortError') {
+    return; // só trocou de trecho no meio do play: normal
+  }
+  if (!jaAvisou) {
+    jaAvisou = true;
+    console.warn('Narração: o navegador não deixou tocar o áudio.', erro);
+  }
+}
+
+// Liberar o som: alguns navegadores (Firefox com bloqueio de áudio, Safari,
+// OBS, etc.) só deixam tocar se o "play" acontecer DENTRO de uma tecla/clique.
+// Então, no primeiro toque, damos um play mudo em cada tocador e pausamos
+// na hora: daí em diante eles tocam sozinhos, no tempo das cenas.
+let audioLiberado = false;
+function liberarAudio() {
+  if (audioLiberado) {
+    return;
+  }
+  audioLiberado = true;
+  Object.keys(tocadores).forEach(function (arquivo) {
+    const tocador = tocadores[arquivo];
+    if (!tocador.paused) {
+      return;
+    }
+    tocador.muted = true;
+    const tentativa = tocador.play();
+    if (!tentativa) {
+      tocador.pause();
+      tocador.muted = false;
+      return;
+    }
+    tentativa.then(function () {
+      tocador.pause();
+      tocador.muted = false;
+      sincronizarNarracao();
+    }).catch(function (erro) {
+      tocador.muted = false;
+      audioLiberado = false; // tenta de novo no próximo toque
+      avisarBloqueio(erro);
+    });
+  });
+}
+document.addEventListener('keydown', liberarAudio, true);
+document.addEventListener('pointerdown', liberarAudio, true);
 
 
 /* ---------------------------------------------------------------------
@@ -131,6 +285,7 @@ function mostrarCena(numero) {
    --------------------------------------------------------------------- */
 function agendar(duracao) {
   clearTimeout(temporizador);
+  duracaoAtual = duracao;
   restante = duracao;
   marcaDeTempo = Date.now();
   if (rodando) {
@@ -161,6 +316,7 @@ function pausar() {
   clearTimeout(temporizador);
   restante = restante - (Date.now() - marcaDeTempo);
   palco.classList.add('pausado');
+  pararNarracao();
 }
 
 // Retoma de onde parou
@@ -172,6 +328,7 @@ function retomar() {
   palco.classList.remove('pausado');
   marcaDeTempo = Date.now();
   temporizador = setTimeout(proxima, Math.max(restante, 0));
+  sincronizarNarracao();
 }
 
 // Botão único de rodar/pausar
@@ -223,6 +380,7 @@ function finalizar() {
   rodando = false;
   iniciado = false;
   clearTimeout(temporizador);
+  pararNarracao();
 }
 
 // Volta ao começo
