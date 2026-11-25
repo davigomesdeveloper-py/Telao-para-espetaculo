@@ -96,6 +96,8 @@ const ROTEIRO = [
   {
     // Visual tecnológico, parecido com um sistema de criação
     id: 'abertura',
+    // Sons: sistema ligando, radar e dados (o telão não começa mudo)
+    sons: [['ligar', 0], ['ping', 1300], ['linha', 2200], ['ping', 2900]],
     visual: 'sistema',
     duracao: 3500,
     linhas: []
@@ -118,6 +120,8 @@ const ROTEIRO = [
   {
     // Voz de Deus (imagem) — o áudio começa aqui (segundo 0)
     id: 'voz-de-deus-abertura',
+    // Som: brilho suave quando o rosto aparece
+    sons: [['brilho', 0]],
     visual: 'deus',
     narracao: { arquivo: 'audio/narracao-tela-1.m4a', em: 0 },
     duracao: 11700,
@@ -132,6 +136,8 @@ const ROTEIRO = [
   {
     // Telão: aparece o feto (começa no segundo 11,7 do áudio)
     id: 'feto',
+    // Som: coração batendo baixinho, por baixo da voz
+    sons: [['coracao', 0, 9.7]],
     visual: 'feto',
     narracao: { arquivo: 'audio/narracao-tela-1.m4a', em: 11.7 },
     duracao: 9700,
@@ -146,6 +152,8 @@ const ROTEIRO = [
     // Telão: transição do feto para o corpo (scanner). Começa no segundo 21,4 do áudio.
     // O scanner começa em 1,5s e leva 7s; o áudio termina ~9s depois do início da cena.
     id: 'feto-para-jovem',
+    // Sons: scanner descendo (1,5s a 8,5s) e o corpo de luz acendendo, que preenche o silêncio do fim
+    sons: [['varredura', 1500, 7], ['luz', 8500, 5.5]],
     visual: 'transicao',
     narracao: { arquivo: 'audio/narracao-tela-1.m4a', em: 21.4 },
     duracao: 14000,
@@ -171,6 +179,8 @@ const ROTEIRO = [
 
   {
     id: 'jovem-1',
+    // Sons: cartão entrando, dados aparecendo, missão confirmada; ping depois da voz
+    sons: [['whoosh', 0], ['alvo', 300], ['linha', 600], ['linha', 900], ['confirmado', 1300], ['ping', 6000]],
     visual: 'jovem',
     jovem: JOVENS[0],
     narracao: { arquivo: 'audio/narracao-jovens.m4a', em: 0, ate: 2.7, atraso: 2500 },
@@ -182,6 +192,8 @@ const ROTEIRO = [
 
   {
     id: 'jovem-2',
+    // Sons: cartão entrando, dados aparecendo, missão confirmada; ping depois da voz
+    sons: [['whoosh', 0], ['alvo', 300], ['linha', 600], ['linha', 900], ['confirmado', 1300], ['ping', 6000]],
     visual: 'jovem',
     jovem: JOVENS[1],
     narracao: { arquivo: 'audio/narracao-jovens.m4a', em: 3.2, ate: 4.8, atraso: 2300 },
@@ -193,6 +205,8 @@ const ROTEIRO = [
 
   {
     id: 'jovem-3',
+    // Sons: cartão entrando, dados aparecendo, missão confirmada; ping depois da voz
+    sons: [['whoosh', 0], ['alvo', 300], ['linha', 600], ['linha', 900], ['confirmado', 1300], ['ping', 6000]],
     visual: 'jovem',
     jovem: JOVENS[2],
     narracao: { arquivo: 'audio/narracao-jovens.m4a', em: 4.85, ate: 8.7, atraso: 2350 },
@@ -204,6 +218,8 @@ const ROTEIRO = [
 
   {
     id: 'jovem-4',
+    // Sons: cartão entrando, dados aparecendo, missão confirmada
+    sons: [['whoosh', 0], ['alvo', 300], ['linha', 600], ['linha', 900], ['confirmado', 1300]],
     visual: 'jovem',
     jovem: JOVENS[3],
     narracao: { arquivo: 'audio/narracao-jovens.m4a', em: 9.2, ate: 15.1, atraso: 2300 },
@@ -231,6 +247,8 @@ const ROTEIRO = [
   {
     // A voz começa 0,8s depois que o rosto aparece
     id: 'deus-no-telao',
+    // Som: brilho suave quando o rosto aparece
+    sons: [['brilho', 0]],
     visual: 'deus',
     visualFundo: true,
     posicao: 'centro',
@@ -248,6 +266,8 @@ const ROTEIRO = [
   {
     // Telão: várias fotos. A frase entra quando a grade já encheu (3s).
     id: 'geracao-fotos',
+    // Som: tiquezinhos enquanto o mural de fotos enche
+    sons: [['mural', 0]],
     visual: 'fotos',
     posicao: 'centro',
     narracao: { arquivo: 'audio/narracao-4-vidas.m4a', em: 10.4, ate: 13.8, atraso: 2400 },
@@ -276,6 +296,8 @@ const ROTEIRO = [
 
   {
     id: 'destino',
+    // Sons: planeta chegando e o alerta do destino
+    sons: [['whoosh', 0], ['alerta', 350]],
     visual: 'planeta',
     planeta: [0.5, 0.7],
     posicao: 'centro',

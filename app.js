@@ -128,10 +128,34 @@ function mostrarCena(numero) {
 
   // Efeito sonoro da cena (efeitos.js): o da cena anterior para na hora
   pararEfeitos();
+  sonsTocados = [];
   if (rodando) {
     tocarEfeito(ROTEIRO[numero], montada.duracao);
   }
+  sincronizarSons();
 }
+
+// Sons da interface da cena ("sons" no roteiro.js): cada um toca no seu
+// tempo, contado pelo relógio da cena. Pausado, o relógio para e os sons
+// esperam; ao voltar, seguem de onde pararam.
+let sonsTocados = [];
+function sincronizarSons() {
+  const cena = (iniciado && indice >= 0) ? ROTEIRO[indice] : null;
+  if (!cena || !cena.sons || !rodando) {
+    return;
+  }
+  const agora = tempoNaCena();
+  cena.sons.forEach(function (som, i) {
+    if (sonsTocados[i] || agora < som[1]) {
+      return;
+    }
+    sonsTocados[i] = true;
+    if (agora - som[1] < 400) { // passou muito do tempo (ex.: pulou cena): não toca atrasado
+      tocarSom(som[0], som[2]);
+    }
+  });
+}
+setInterval(sincronizarSons, 25);
 
 // Vídeos das cenas (a multidão): pausam e voltam junto com o telão
 function videosDoPalco(tocar) {
