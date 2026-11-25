@@ -110,10 +110,12 @@ const VISUAIS = {
   },
 
 
-  /* FOTOS: grade de rostos que vai se enchendo, formando uma multidão.
-     Usa as fotos de FOTOS (roteiro.js) ou silhuetas se não houver fotos. */
+  /* FOTOS: grade que vai se enchendo, formando uma multidão.
+     Um quadradinho para cada foto de FOTOS (roteiro.js), sem repetir,
+     sempre em 6 linhas (60 fotos = 10 colunas). Sem fotos: 72 silhuetas. */
   fotos: function () {
-    const total = 72;
+    const total = FOTOS.length || 72;
+    const colunas = Math.ceil(total / 6);
     let blocos = '';
     for (let i = 0; i < total; i++) {
       const atraso = i * 55;
@@ -124,7 +126,7 @@ const VISUAIS = {
       blocos += '<div class="bloco-foto" style="--atraso:' + atraso + 'ms; --tom:' + ((i * 47) % 40) + '">' +
         conteudo + '</div>';
     }
-    return '<div class="grade-fotos">' + blocos + '</div>';
+    return '<div class="grade-fotos" style="--colunas:' + colunas + '">' + blocos + '</div>';
   },
 
 
@@ -198,6 +200,16 @@ const VISUAIS = {
       '<div class="exp-onda exp-onda-3"></div>' +
       '<div class="exp-faiscas">' + faiscas + '</div>' +
       '<div class="exp-clarao"></div>' +
+      '</div>';
+  },
+
+
+  /* MULTIDÃO (depois da explosão, com a música Elohim):
+     pessoas azuis andando em loop. É um vídeo (feito do eloim.GIF:
+     fica 4x menor e dá para pausar junto com o telão). */
+  multidao: function () {
+    return '<div class="multidao">' +
+      '<video src="video/multidao.mp4" autoplay muted loop playsinline preload="auto"></video>' +
       '</div>';
   },
 

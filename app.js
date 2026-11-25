@@ -125,6 +125,23 @@ function mostrarCena(numero) {
   camadaCenas.appendChild(montada.elemento);
   agendar(montada.duracao);
   sincronizarNarracao();
+
+  // Efeito sonoro da cena (efeitos.js): o da cena anterior para na hora
+  pararEfeitos();
+  if (rodando) {
+    tocarEfeito(ROTEIRO[numero], montada.duracao);
+  }
+}
+
+// Vídeos das cenas (a multidão): pausam e voltam junto com o telão
+function videosDoPalco(tocar) {
+  camadaCenas.querySelectorAll('video').forEach(function (video) {
+    if (tocar) {
+      video.play().catch(function () { });
+    } else {
+      video.pause();
+    }
+  });
 }
 
 
@@ -205,6 +222,8 @@ function sincronizarNarracao() {
     pararNarracao();
     narrador = tocador;
   }
+  // Volume do trecho (a música vem bem mais alta que a narração; ver "volume" no roteiro)
+  tocador.volume = (n.volume !== undefined) ? n.volume : 1;
 
   const fimDoTrecho = (n.ate !== undefined) ? n.ate : (tocador.duration || Infinity);
   const alvo = n.em + (tempoNaCena() - (n.atraso || 0)) / 1000;
@@ -249,6 +268,7 @@ function avisarBloqueio(erro) {
 // na hora: daí em diante eles tocam sozinhos, no tempo das cenas.
 let audioLiberado = false;
 function liberarAudio() {
+  ligarEfeitos(); // o mixer dos efeitos sonoros (efeitos.js) também precisa de um toque
   if (audioLiberado) {
     return;
   }
@@ -317,6 +337,8 @@ function pausar() {
   restante = restante - (Date.now() - marcaDeTempo);
   palco.classList.add('pausado');
   pararNarracao();
+  pararEfeitos();
+  videosDoPalco(false);
 }
 
 // Retoma de onde parou
@@ -329,6 +351,7 @@ function retomar() {
   marcaDeTempo = Date.now();
   temporizador = setTimeout(proxima, Math.max(restante, 0));
   sincronizarNarracao();
+  videosDoPalco(true);
 }
 
 // Botão único de rodar/pausar
@@ -381,6 +404,7 @@ function finalizar() {
   iniciado = false;
   clearTimeout(temporizador);
   pararNarracao();
+  pararEfeitos();
 }
 
 // Volta ao começo

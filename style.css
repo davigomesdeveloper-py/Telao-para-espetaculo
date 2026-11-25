@@ -637,7 +637,7 @@ body {
   position: absolute;
   inset: calc(var(--u) * 2);
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(var(--colunas, 12), 1fr);
   grid-template-rows: repeat(6, 1fr);
   gap: calc(var(--u) * 0.6);
 }
@@ -646,7 +646,6 @@ body {
   overflow: hidden;
   border: 1px solid rgba(143, 208, 255, 0.45);
   background: rgba(11, 42, 102, 0.55);
-  filter: hue-rotate(calc(var(--tom, 0) * 1deg));
   animation: surgir-bloco 0.6s ease both;
   animation-delay: var(--atraso, 0ms);
 }
@@ -663,6 +662,8 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+  /* Cada silhueta com um tom levemente diferente (nas fotos reais não mexe na cor) */
+  filter: hue-rotate(calc(var(--tom, 0) * 1deg));
 }
 
 .silhueta circle,
@@ -1505,4 +1506,35 @@ body {
   to {
     top: 110%;
   }
+}
+
+/* ---------------------------------------------------------------------
+   14c) MULTIDÃO (depois da explosão, com a música Elohim)
+   O vídeo tem fundo preto; com "screen" o preto some e só as pessoas
+   azuis aparecem por cima do fundo do telão. Entra devagar, saindo do clarão.
+   --------------------------------------------------------------------- */
+.multidao {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: multidao-entrar 2.5s ease-out both;
+}
+
+.multidao video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: screen;
+}
+
+@keyframes multidao-entrar {
+  from { opacity: 0; transform: scale(1.06); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Sem a faixa escura de legenda por cima das pessoas (essa cena não tem texto) */
+.visual-multidao .texto {
+  background: none;
 }

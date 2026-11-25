@@ -7,7 +7,7 @@
    - id:          nome da cena (só para você se organizar)
    - visual:      desenho que aparece (nome de svg.js) ou uma lista deles
                   Opções: 'sistema', 'feto', 'transicao', 'deus', 'onda',
-                          'fotos', 'jovem', 'planeta', 'contagem', 'explosao'
+                          'fotos', 'jovem', 'planeta', 'contagem', 'explosao', 'multidao'
                   ('deus' = rosto de Cristo em low-poly, imagens/rosto-cristo.svg)
    - visualFundo: true = deixa o desenho mais apagado, para o texto brilhar
    - posicao:     onde o texto fica: 'baixo' (padrão) ou 'centro'
@@ -28,12 +28,21 @@
 
 
 /* ---------------------------------------------------------------------
-   FOTOS DA "GERAÇÃO"
-   Quando tiver as fotos, coloque o caminho de cada uma aqui. Exemplo:
-   const FOTOS = ['img/foto1.jpg', 'img/foto2.jpg'];
-   Enquanto a lista estiver vazia, o telão mostra silhuetas em SVG.
+   FOTOS DA "GERAÇÃO" (o mural de fotos)
+   As fotos ficam em imagens/geracao/ com nomes 01.jpg, 02.jpg, 03.jpg...
+   O mural tem um quadradinho para cada foto (nenhuma se repete), em 6 linhas.
+   Para colocar mais: salve as novas com o próximo número e aumente
+   QUANTIDADE_DE_FOTOS. Se a lista ficar vazia, aparecem silhuetas.
    --------------------------------------------------------------------- */
+// Volume da música Elohim (0 a 1). O arquivo é ~20 dB mais alto que as narrações.
+const VOLUME_DA_MUSICA = 0.3;
+
+const QUANTIDADE_DE_FOTOS = 60;
+
 const FOTOS = [];
+for (let n = 1; n <= QUANTIDADE_DE_FOTOS; n++) {
+  FOTOS.push('imagens/geracao/' + (n < 10 ? '0' + n : n) + '.jpg');
+}
 
 
 /* ---------------------------------------------------------------------
@@ -281,11 +290,11 @@ const ROTEIRO = [
   /* ===== CONTAGEM REGRESSIVA =====
      Cada número aparece junto com a voz falando ele. */
 
-  { id: 'contagem-5', visual: ['planeta', 'contagem'], planeta: [0.7, 0.85], numero: 5, narracao: { arquivo: 'audio/narracao-4-vidas.m4a', em: 21.45 }, duracao: 1500, linhas: [] },
-  { id: 'contagem-4', visual: ['planeta', 'contagem'], planeta: [0.85, 1.0], numero: 4, narracao: { arquivo: 'audio/narracao-4-vidas.m4a', em: 22.95 }, duracao: 1190, linhas: [] },
-  { id: 'contagem-3', visual: ['planeta', 'contagem'], planeta: [1.0, 1.2], numero: 3, narracao: { arquivo: 'audio/narracao-4-vidas.m4a', em: 24.14 }, duracao: 1250, linhas: [] },
-  { id: 'contagem-2', visual: ['planeta', 'contagem'], planeta: [1.2, 1.5], numero: 2, narracao: { arquivo: 'audio/narracao-4-vidas.m4a', em: 25.39 }, duracao: 1370, linhas: [] },
-  { id: 'contagem-1', visual: ['planeta', 'contagem'], planeta: [1.5, 2.2], numero: 1, narracao: { arquivo: 'audio/narracao-4-vidas.m4a', em: 26.76 }, duracao: 1000, linhas: [] },
+  { id: 'contagem-5', visual: ['planeta', 'contagem'], planeta: [0.7, 0.85], numero: 5, efeito: 'contagem', narracao: { arquivo: 'audio/narracao-4-vidas.m4a', em: 21.45 }, duracao: 1500, linhas: [] },
+  { id: 'contagem-4', visual: ['planeta', 'contagem'], planeta: [0.85, 1.0], numero: 4, efeito: 'contagem', narracao: { arquivo: 'audio/narracao-4-vidas.m4a', em: 22.95 }, duracao: 1190, linhas: [] },
+  { id: 'contagem-3', visual: ['planeta', 'contagem'], planeta: [1.0, 1.2], numero: 3, efeito: 'contagem', narracao: { arquivo: 'audio/narracao-4-vidas.m4a', em: 24.14 }, duracao: 1250, linhas: [] },
+  { id: 'contagem-2', visual: ['planeta', 'contagem'], planeta: [1.2, 1.5], numero: 2, efeito: 'contagem', narracao: { arquivo: 'audio/narracao-4-vidas.m4a', em: 25.39 }, duracao: 1370, linhas: [] },
+  { id: 'contagem-1', visual: ['planeta', 'contagem'], planeta: [1.5, 2.2], numero: 1, efeito: 'contagem', narracao: { arquivo: 'audio/narracao-4-vidas.m4a', em: 26.76 }, duracao: 1000, linhas: [] },
 
 
   /* ===== EXPLOSÃO =====
@@ -296,7 +305,22 @@ const ROTEIRO = [
     id: 'explosao',
     visual: ['planeta', 'explosao'],
     planeta: [2.2, 2.6],
+    efeito: 'explosao',
+    // A música começa junto com o estouro (volume: 0 a 1; ela é bem mais alta que a narração)
+    narracao: { arquivo: 'audio/musica-elohim.mp3', em: 0, volume: VOLUME_DA_MUSICA },
     duracao: 5000,
+    linhas: []
+  },
+
+  /* ===== MULTIDÃO + MÚSICA "ELOHIM" =====
+     Depois da explosão, as pessoas azuis passam em loop (video/multidao.mp4,
+     feito a partir do eloim.GIF) até a música acabar (2min50s no total;
+     5s já tocaram na explosão, então esta cena dura o resto: 165,4s). */
+  {
+    id: 'multidao',
+    visual: 'multidao',
+    narracao: { arquivo: 'audio/musica-elohim.mp3', em: 5, volume: VOLUME_DA_MUSICA },
+    duracao: 165400,
     linhas: []
   },
 
