@@ -225,7 +225,7 @@ const ROTEIRO = [
     narracao: { arquivo: 'audio/narracao-jovens.m4a', em: 9.2, ate: 15.1, atraso: 2300 },
     duracao: 9000,
     linhas: [
-      { texto: '“E ainda há mais uma vida, mais um nome, mais uma história para começar.”', atraso: 2500 }
+      { texto: '“E ainda há mais uma vida, um nome, mais uma história para começar.”', atraso: 2500 }
     ]
   },
 
